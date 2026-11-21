@@ -139,6 +139,10 @@
     <div class="chips" id="tchips"></div>
     <div class="list" id="targets"></div>
 
+    <h2 class="sec">Raw cards that held their price</h2>
+    <p class="note">Near Mint raw cards under your slab cap, from sets released before 2025, with today's price not below where it was on Nov 2. Most traded first.</p>
+    <div class="list" id="rawpicks"></div>
+
     <h2 class="sec">Gift ideas for your niece</h2>
     <p class="note">Raw Near Mint cards of favourite Pokémon, $8 to $40, from sets more than 6 months old so the price has settled.</p>
     <div class="chips" id="gchips"></div>
@@ -187,14 +191,15 @@ $('gift').value = store.get('gift', 40);
 
 function rowHtml(c, mode) {
   const g = psa10(c);
-  const right = mode === 'gift'
-    ? `${money(c.raw)}<small>raw NM</small>`
+  const rawCh = c.rawPrev && (c.asOf || c.rawAsOf) ? ` · ${pct(c.raw / c.rawPrev - 1)}` : '';
+  const right = mode === 'gift' || mode === 'raw'
+    ? `${money(c.raw)}<small>raw NM${rawCh}</small>`
     : g && g.comp ? `${money(g.comp)}<small>PSA 10 · ${g.perWeek}/wk${g.fresh ? ' · today' : ''}</small>` : `${money(c.raw)}<small>raw NM</small>`;
   const star = starred.has(c.id) ? '★ ' : '';
   return `<button class="row" data-id="${c.id}"><span class="t"><span class="nm">${star}${esc(c.name)}</span><span class="meta"> ${esc(c.set)} · #${esc(c.num || '?')}${c.rarity ? ' · ' + esc(c.rarity) : ''}</span></span><span class="px">${right}</span></button>`;
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
-function bindRows(el) { el.querySelectorAll('.row').forEach((b) => b.addEventListener('click', () => select(b.dataset.id))); }
+function bindRows(el) { el.querySelectorAll('.row').forEach((b) => b.addEventListener('click', () => select(b.dataset.id, false, el.id === 'rawpicks' || el.id === 'gifts' ? 'raw' : null))); }
 
 function search(q) {
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -215,7 +220,7 @@ function search(q) {
 }
 
 function gradeView(c, key) {
-  if (key === 'raw') return { comp: c.raw, n30: null, perWeek: null, trend: null, last5: [], lastSale: null, raw: true };
+  if (key === 'raw') return { comp: c.raw, n30: null, perWeek: null, trend: c.rawPrev && (c.asOf || c.rawAsOf) ? c.raw / c.rawPrev - 1 : null, last5: [], lastSale: null, raw: true };
   return c.grades[key];
 }
 
@@ -258,6 +263,10 @@ function checks(c, key, g, ask) {
   } else {
     const rawFresh = c.asOf || c.rawAsOf;
     out.push(['ok', `TCGplayer market price for a Near Mint copy is ${money(c.raw)}${rawFresh ? ' (today)' : ` (as of ${fmtDate(DATA.scanned)})`}${c.listings ? `, with ${c.listings} listed online` : ''}. Check the corners, edges and surface before paying.`]);
+    if (rawFresh && c.rawPrev) {
+      const ch = c.raw / c.rawPrev - 1;
+      out.push([ch <= -0.1 ? 'no' : ch < -0.03 ? 'wn' : 'ok', `Raw price ${ch <= -0.1 ? 'falling' : ch < -0.03 ? 'slipping' : 'holding'}: ${pct(ch)} since ${fmtDate(DATA.scanned)} (was ${money(c.rawPrev)}).${ch <= -0.1 ? ' Offer low or wait.' : ''}`]);
+    }
   }
   if (newSet(c)) out.push(['no', `New set (released ${c.released}). Prices usually keep falling for 3 to 6 months after release, and PSA 10s drop as more get graded.`]);
   if (ask && ask > cap()) out.push(['no', `Over your slab cap of ${money(cap())} (budget minus gift reserve).`]);
@@ -268,7 +277,7 @@ function renderDetail() {
   const c = byId.get(state.id);
   if (!c) { $('detail').innerHTML = ''; return; }
   const keys = Object.keys(GRADE_NAMES).filter((k) => c.grades[k] && c.grades[k].comp);
-  if (!keys.includes(state.grade)) state.grade = keys[0] || 'raw';
+  if (state.grade !== 'raw' && !keys.includes(state.grade)) state.grade = keys[0] || 'raw';
   const tabs = [...keys, 'raw'];
   const g = gradeView(c, state.grade);
   const comp = g.comp;
@@ -325,8 +334,8 @@ function renderDetail() {
   $('close').addEventListener('click', () => { state.id = null; renderDetail(); });
 }
 
-function select(id, quiet) {
-  state.id = id; state.grade = 'psa10';
+function select(id, quiet, grade) {
+  state.id = id; state.grade = grade || 'psa10';
   renderDetail();
   if (quiet) return;
   $('detail').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -363,6 +372,14 @@ function renderGifts() {
   bindRows($('gifts'));
 }
 
+function renderRawPicks() {
+  const rows = cards.filter((c) => c.rawAsOf && c.rawPrev && c.raw >= 20 && c.raw <= cap() && c.released && c.released < '2025-01-01'
+    && c.raw / c.rawPrev - 1 >= -0.01 && (c.listings || 0) >= 40)
+    .sort((a, b) => (b.listings || 0) - (a.listings || 0)).slice(0, 30);
+  $('rawpicks').innerHTML = rows.length ? rows.map((c) => rowHtml(c, 'raw')).join('') : '<p class="empty">No raw cards match at this cap.</p>';
+  bindRows($('rawpicks'));
+}
+
 function renderStarred() {
   const rows = [...starred].map((id) => byId.get(id)).filter(Boolean);
   $('starredH').hidden = !rows.length;
@@ -373,7 +390,7 @@ function renderStarred() {
 function onBudget() {
   store.set('budget', $('budget').value); store.set('gift', $('gift').value);
   $('cap').textContent = money(cap());
-  renderTargets();
+  renderTargets(); renderRawPicks();
   if (state.id) renderDetail();
 }
 $('budget').addEventListener('input', onBudget);
@@ -383,7 +400,7 @@ $('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() =
 
 $('cap').textContent = money(cap());
 if (DATA.refreshed) $('tnote').textContent = `PSA 10s under your slab cap with prices from today: selling regularly over the last 7 days, not down more than 10% since ${fmtDate(DATA.scanned)}, from sets more than 6 months old.`;
-renderTargets(); renderGifts(); renderStarred();
+renderTargets(); renderRawPicks(); renderGifts(); renderStarred();
 const firstTarget = $('targets').querySelector('.row');
 if (firstTarget) select(firstTarget.dataset.id, true);
 </script>

@@ -32,7 +32,13 @@ API_KEY=... python3 slabs/refresh_lite.py slabs/data/nov02.json slabs/data/lite.
 python3 slabs/build_page.py slabs/data/lite.json slabs/data/slab-check.html
 ```
 
-The page then marks which prices are from today and which are older.
+Raw prices for every card can be refreshed from TCGplayer's public endpoint at no credit cost (about 3 minutes):
+
+```bash
+python3 slabs/refresh_raw.py slabs/data/lite.json slabs/data/lite.json
+```
+
+The page then marks which prices are from today and which are older, shows each raw card's change since the full scan, and lists raw cards that held their price.
 
 Then republish `slabs/data/slab-check.html` to the same artifact. The scan resumes from `scan.json.partial` if interrupted. `slabs/data/` is gitignored, since the API terms don't allow redistributing the data.
 
