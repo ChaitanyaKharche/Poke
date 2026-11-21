@@ -38,8 +38,12 @@ def main():
     for scan in scans:
         for c in scan['cards']:
             if c.get('raw'):
-                merged[c['id']] = trim(c)
+                # refresh_lite.py output is already trimmed and carries today's markers
+                merged[c['id']] = c if 'refreshed' in scan else trim(c)
     data = {'scanned': min(s['scanned'] for s in scans), 'cards': list(merged.values())}
+    refreshed = [s['refreshed'] for s in scans if s.get('refreshed')]
+    if refreshed:
+        data['refreshed'] = max(refreshed)
     template = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_template.html')).read()
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
     html = template.replace('/*DATA*/null', payload)

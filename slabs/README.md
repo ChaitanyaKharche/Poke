@@ -25,6 +25,15 @@ API_KEY=... python3 slabs/scan.py slabs/data/scan_high.json --min 150 --max 700 
 python3 slabs/build_page.py slabs/data/scan.json slabs/data/scan_high.json slabs/data/slab-check.html
 ```
 
+On the free API plan (100 credits a day), refresh just the top slab targets and the raw prices of targets and gift ideas instead:
+
+```bash
+API_KEY=... python3 slabs/refresh_lite.py slabs/data/nov02.json slabs/data/lite.json --cards 44 --reserve 8
+python3 slabs/build_page.py slabs/data/lite.json slabs/data/slab-check.html
+```
+
+The page then marks which prices are from today and which are older.
+
 Then republish `slabs/data/slab-check.html` to the same artifact. The scan resumes from `scan.json.partial` if interrupted. `slabs/data/` is gitignored, since the API terms don't allow redistributing the data.
 
 ## Limits
