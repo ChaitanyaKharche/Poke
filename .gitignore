@@ -4,3 +4,4 @@ node_modules/
 seasonality/data/
 slabs/data/
 __pycache__/
+trends/data/
