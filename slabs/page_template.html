@@ -134,13 +134,17 @@
   <section id="detail"></section>
 
   <section id="browse">
+    <h2 class="sec" id="picksH" hidden>Buy list for this show</h2>
+    <p class="note" id="picksNote" hidden></p>
+    <div class="list" id="picks"></div>
+
     <h2 class="sec">Good slab targets in your budget</h2>
     <p class="note" id="tnote">PSA 10s under your slab cap that sell at least twice a week, have held their price over the last month, and come from sets more than 6 months old.</p>
     <div class="chips" id="tchips"></div>
     <div class="list" id="targets"></div>
 
     <h2 class="sec">Raw cards that held their price</h2>
-    <p class="note">Near Mint raw cards under your slab cap, from sets released before 2025, with today's price not below where it was on Nov 2. Most traded first.</p>
+    <p class="note">Near Mint raw cards under your slab cap, from sets released before 2025, with the latest price not below where it was on Nov 2. Most traded first.</p>
     <div class="list" id="rawpicks"></div>
 
     <h2 class="sec">Gift ideas for your niece</h2>
@@ -162,7 +166,7 @@ const money = (v) => v == null ? 'n/a' : '$' + (v >= 1000 ? Math.round(v).toLoca
 const pct = (v) => v == null ? 'n/a' : (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
 const round5 = (v) => Math.max(5, Math.round(v / 5) * 5);
 const fmtDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const today = new Date((DATA.refreshed || DATA.scanned) + 'T12:00:00Z');
+const today = new Date((DATA.rawRefreshed || DATA.refreshed || DATA.scanned) + 'T12:00:00Z');
 const daysSince = (d) => d ? Math.round((today - new Date(d + 'T12:00:00Z')) / 86400000) : null;
 
 const store = {
@@ -184,7 +188,7 @@ function newSet(c) { const d = daysSince(c.released); return d != null && d < 18
 function psa10(c) { return (c.grades || {}).psa10; }
 
 $('fresh').textContent = DATA.refreshed
-  ? `Top picks ${fmtDate(DATA.refreshed)} · rest ${fmtDate(DATA.scanned)}`
+  ? `Raw prices ${fmtDate(DATA.rawRefreshed || DATA.refreshed)} · graded ${fmtDate(DATA.scanned)}`
   : `Prices as of ${fmtDate(DATA.scanned)} · ${cards.length.toLocaleString()} cards`;
 $('budget').value = store.get('budget', 200);
 $('gift').value = store.get('gift', 40);
@@ -194,12 +198,12 @@ function rowHtml(c, mode) {
   const rawCh = c.rawPrev && (c.asOf || c.rawAsOf) ? ` · ${pct(c.raw / c.rawPrev - 1)}` : '';
   const right = mode === 'gift' || mode === 'raw'
     ? `${money(c.raw)}<small>raw NM${rawCh}</small>`
-    : g && g.comp ? `${money(g.comp)}<small>PSA 10 · ${g.perWeek}/wk${g.fresh ? ' · today' : ''}</small>` : `${money(c.raw)}<small>raw NM</small>`;
+    : g && g.comp ? `${money(g.comp)}<small>PSA 10 · ${g.perWeek}/wk${g.fresh ? ' · ' + fmtDate(DATA.refreshed) : ''}</small>` : `${money(c.raw)}<small>raw NM</small>`;
   const star = starred.has(c.id) ? '★ ' : '';
   return `<button class="row" data-id="${c.id}"><span class="t"><span class="nm">${star}${esc(c.name)}</span><span class="meta"> ${esc(c.set)} · #${esc(c.num || '?')}${c.rarity ? ' · ' + esc(c.rarity) : ''}</span></span><span class="px">${right}</span></button>`;
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
-function bindRows(el) { el.querySelectorAll('.row').forEach((b) => b.addEventListener('click', () => select(b.dataset.id, false, el.id === 'rawpicks' || el.id === 'gifts' ? 'raw' : null))); }
+function bindRows(el) { el.querySelectorAll('.row').forEach((b) => b.addEventListener('click', () => select(b.dataset.id, false, el.id === 'rawpicks' || el.id === 'gifts' || el.id === 'picks' ? 'raw' : null))); }
 
 function search(q) {
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -259,10 +263,11 @@ function checks(c, key, g, ask) {
       if (p9 && p9.comp && p9.comp < c.raw) txt += ` A PSA 9 (${money(p9.comp)}) sells for less than raw, so only 10s are worth grading.`;
       out.push([mult < 1.3 ? 'wn' : 'ok', txt]);
     }
+    if (g.fresh && daysSince(DATA.refreshed) > 7) out.push(['wn', `This graded price is from ${fmtDate(DATA.refreshed)}. Check eBay sold listings before paying.`]);
     if (!g.fresh) out.push(['wn', `These graded prices are from ${fmtDate(DATA.scanned)}${DATA.refreshed ? `, ${daysSince(DATA.scanned)} days old` : ''}. Check eBay sold listings before paying, or ask Claude to check this card.`]);
   } else {
-    const rawFresh = c.asOf || c.rawAsOf;
-    out.push(['ok', `TCGplayer market price for a Near Mint copy is ${money(c.raw)}${rawFresh ? ' (today)' : ` (as of ${fmtDate(DATA.scanned)})`}${c.listings ? `, with ${c.listings} listed online` : ''}. Check the corners, edges and surface before paying.`]);
+    const rawFresh = c.rawAsOf || c.asOf;
+    out.push(['ok', `TCGplayer market price for a Near Mint copy is ${money(c.raw)}${` (as of ${fmtDate(rawFresh || DATA.scanned)})`}${c.listings ? `, with ${c.listings} listed online` : ''}. Check the corners, edges and surface before paying.`]);
     if (rawFresh && c.rawPrev) {
       const ch = c.raw / c.rawPrev - 1;
       out.push([ch <= -0.1 ? 'no' : ch < -0.03 ? 'wn' : 'ok', `Raw price ${ch <= -0.1 ? 'falling' : ch < -0.03 ? 'slipping' : 'holding'}: ${pct(ch)} since ${fmtDate(DATA.scanned)} (was ${money(c.rawPrev)}).${ch <= -0.1 ? ' Offer low or wait.' : ''}`]);
@@ -298,7 +303,7 @@ function renderDetail() {
       <div class="inner">
         <div class="chips" role="group" aria-label="Grade">${tabs.map((k) => `<button class="chip" data-g="${k}" aria-pressed="${k === state.grade}">${k === 'raw' ? 'Raw NM' : GRADE_NAMES[k]}</button>`).join('')}</div>
         <div class="stats${g.raw ? ' one' : ''}">
-          <div class="stat"><div class="k">${g.raw ? 'Market price' : 'Typical recent sale'}</div><div class="v">${money(comp)}</div><div class="s">${g.raw ? `TCGplayer, Near Mint${c.asOf || c.rawAsOf ? ', today' : ''}` : g.fresh ? (g.perWeek >= 2 ? '7-day median, today' : 'eBay recent average, today') : g.n30 >= 3 ? `30-day avg ${money(g.avg30)}, range ${money(g.low30)} to ${money(g.high30)}` : 'few recent sales'}</div></div>
+          <div class="stat"><div class="k">${g.raw ? 'Market price' : 'Typical recent sale'}</div><div class="v">${money(comp)}</div><div class="s">${g.raw ? `TCGplayer, Near Mint${c.rawAsOf || c.asOf ? ', ' + fmtDate(c.rawAsOf || c.asOf) : ''}` : g.fresh ? (g.perWeek >= 2 ? '7-day median, ' + fmtDate(DATA.refreshed) : 'eBay recent average, ' + fmtDate(DATA.refreshed)) : g.n30 >= 3 ? `30-day avg ${money(g.avg30)}, range ${money(g.low30)} to ${money(g.high30)}` : 'few recent sales'}</div></div>
           ${g.raw ? '' : `<div class="stat"><div class="k">Sales / week</div><div class="v">${g.perWeek}</div><div class="s">${g.fresh ? 'last 7 days' : `${g.n30} in 30 days`}</div></div>
           <div class="stat"><div class="k">Trend</div><div class="v">${pct(g.trend)}</div><div class="s">${g.fresh ? `since ${fmtDate(g.trendSince)}` : '30 days vs 60 before'}</div></div>`}
         </div>
@@ -380,6 +385,15 @@ function renderRawPicks() {
   bindRows($('rawpicks'));
 }
 
+function renderPicks() {
+  const picks = (DATA.picks || []).map((p) => [byId.get(String(p.id)), p]).filter(([c]) => c);
+  $('picksH').hidden = $('picksNote').hidden = !picks.length;
+  if (!picks.length) return;
+  $('picksNote').textContent = DATA.picksNote || '';
+  $('picks').innerHTML = picks.map(([c, p]) => `<button class="row" data-id="${c.id}"><span class="t"><span class="nm">${esc(c.name)}</span><span class="meta"> ${esc(c.set)} · #${esc(c.num || '?')}<br>${esc(p.why)}</span></span><span class="px">${money(c.raw)}<small>pay up to ${money(c.raw * 0.85)}</small></span></button>`).join('');
+  bindRows($('picks'));
+}
+
 function renderStarred() {
   const rows = [...starred].map((id) => byId.get(id)).filter(Boolean);
   $('starredH').hidden = !rows.length;
@@ -399,8 +413,8 @@ let qt;
 $('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 120); });
 
 $('cap').textContent = money(cap());
-if (DATA.refreshed) $('tnote').textContent = `PSA 10s under your slab cap with prices from today: selling regularly over the last 7 days, not down more than 10% since ${fmtDate(DATA.scanned)}, from sets more than 6 months old.`;
-renderTargets(); renderRawPicks(); renderGifts(); renderStarred();
+if (DATA.refreshed) $('tnote').textContent = `PSA 10s under your slab cap with prices from ${fmtDate(DATA.refreshed)}: selling regularly over the last 7 days, not down more than 10% since ${fmtDate(DATA.scanned)}, from sets more than 6 months old.`;
+renderPicks(); renderTargets(); renderRawPicks(); renderGifts(); renderStarred();
 const firstTarget = $('targets').querySelector('.row');
 if (firstTarget) select(firstTarget.dataset.id, true);
 </script>

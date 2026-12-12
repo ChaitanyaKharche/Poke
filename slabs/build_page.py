@@ -32,7 +32,13 @@ def trim(card):
 
 
 def main():
-    *scan_paths, out_path = sys.argv[1:]
+    argv = sys.argv[1:]
+    picks_path = None
+    if '--picks' in argv:  # optional buy list: {"note": "...", "cards": [{"id": "...", "why": "..."}]}
+        i = argv.index('--picks')
+        picks_path = argv[i + 1]
+        del argv[i:i + 2]
+    *scan_paths, out_path = argv
     scans = [json.load(open(p)) for p in scan_paths]
     merged = {}
     for scan in scans:
@@ -44,6 +50,12 @@ def main():
     refreshed = [s['refreshed'] for s in scans if s.get('refreshed')]
     if refreshed:
         data['refreshed'] = max(refreshed)
+    raw_refreshed = [s['rawRefreshed'] for s in scans if s.get('rawRefreshed')]
+    if raw_refreshed:
+        data['rawRefreshed'] = max(raw_refreshed)
+    if picks_path:
+        picks = json.load(open(picks_path))
+        data['picks'], data['picksNote'] = picks['cards'], picks.get('note', '')
     template = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_template.html')).read()
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
     html = template.replace('/*DATA*/null', payload)

@@ -92,8 +92,9 @@ def main():
     os.makedirs(os.path.join(args.root, 'archives'), exist_ok=True)
 
     latest = date.fromisoformat(fetch(f'{BASE}/last-updated.txt').decode()[:10])
-    days = [latest - timedelta(days=7 * i) for i in range(args.weeks)]
-    days += [latest - timedelta(days=i) for i in range(1, 7)]  # daily for the last week
+    sunday = latest - timedelta(days=(latest.weekday() + 1) % 7)  # fixed weekday, so cached archives are reused
+    days = [sunday - timedelta(days=7 * i) for i in range(args.weeks)]
+    days += [latest - timedelta(days=i) for i in range(0, 7)]  # daily for the last week
     days = sorted({d.isoformat() for d in days if d >= FIRST_DAY})
     print(f'{len(days)} snapshots from {days[0]} to {days[-1]}', flush=True)
 
