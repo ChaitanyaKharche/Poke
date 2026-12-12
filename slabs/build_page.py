@@ -3,6 +3,7 @@
 Usage:
     python3 slabs/build_page.py slabs/data/scan.json [slabs/data/scan_high.json ...] slabs/data/slab-check.html
 """
+import base64
 import json
 import os
 import statistics
@@ -56,6 +57,13 @@ def main():
     if picks_path:
         picks = json.load(open(picks_path))
         data['picks'], data['picksNote'] = picks['cards'], picks.get('note', '')
+        img_dir = os.path.join(os.path.dirname(os.path.abspath(out_path)), 'img')  # optional photos: img/<productId>.jpg
+        images = {}
+        for card in picks['cards']:
+            path = os.path.join(img_dir, f"{card['id']}.jpg")
+            if os.path.exists(path):
+                images[card['id']] = 'data:image/jpeg;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+        data['images'] = images
     template = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_template.html')).read()
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
     html = template.replace('/*DATA*/null', payload)

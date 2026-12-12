@@ -67,6 +67,9 @@
   .row .meta { font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
   .row .px { text-align: right; font-family: var(--font-mono); font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
   .row .px small { display: block; color: var(--ink-3); font-family: var(--font-body); font-size: 11px; }
+  .row.pic { grid-template-columns: 72px minmax(0, 1fr) auto; }
+  .row.pic img { width: 72px; height: auto; border-radius: 5px; display: block; }
+  .cardpic { display: block; width: min(240px, 70%); height: auto; margin: 0 auto; border-radius: 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
@@ -301,6 +304,7 @@ function renderDetail() {
         <div class="gr"><span>${esc(co)}</span><strong>${esc(gr || 'NM')}</strong></div>
       </div>
       <div class="inner">
+        ${img(c) ? `<img class="cardpic" src="${img(c)}" alt="${esc(c.name)} card">` : ''}
         <div class="chips" role="group" aria-label="Grade">${tabs.map((k) => `<button class="chip" data-g="${k}" aria-pressed="${k === state.grade}">${k === 'raw' ? 'Raw NM' : GRADE_NAMES[k]}</button>`).join('')}</div>
         <div class="stats${g.raw ? ' one' : ''}">
           <div class="stat"><div class="k">${g.raw ? 'Market price' : 'Typical recent sale'}</div><div class="v">${money(comp)}</div><div class="s">${g.raw ? `TCGplayer, Near Mint${c.rawAsOf || c.asOf ? ', ' + fmtDate(c.rawAsOf || c.asOf) : ''}` : g.fresh ? (g.perWeek >= 2 ? '7-day median, ' + fmtDate(DATA.refreshed) : 'eBay recent average, ' + fmtDate(DATA.refreshed)) : g.n30 >= 3 ? `30-day avg ${money(g.avg30)}, range ${money(g.low30)} to ${money(g.high30)}` : 'few recent sales'}</div></div>
@@ -385,12 +389,14 @@ function renderRawPicks() {
   bindRows($('rawpicks'));
 }
 
+function img(c) { return (DATA.images || {})[c.id] || ''; }
+
 function renderPicks() {
   const picks = (DATA.picks || []).map((p) => [byId.get(String(p.id)), p]).filter(([c]) => c);
   $('picksH').hidden = $('picksNote').hidden = !picks.length;
   if (!picks.length) return;
   $('picksNote').textContent = DATA.picksNote || '';
-  $('picks').innerHTML = picks.map(([c, p]) => `<button class="row" data-id="${c.id}"><span class="t"><span class="nm">${esc(c.name)}</span><span class="meta"> ${esc(c.set)} · #${esc(c.num || '?')}<br>${esc(p.why)}</span></span><span class="px">${money(c.raw)}<small>pay up to ${money(c.raw * 0.85)}</small></span></button>`).join('');
+  $('picks').innerHTML = picks.map(([c, p]) => `<button class="row${img(c) ? ' pic' : ''}" data-id="${c.id}">${img(c) ? `<img src="${img(c)}" alt="${esc(c.name)} card" loading="lazy">` : ''}<span class="t"><span class="nm">${esc(c.name)}</span><span class="meta"> ${esc(c.set)} · #${esc(c.num || '?')}<br>${esc(p.why)}</span></span><span class="px">${money(c.raw)}<small>pay up to ${money(c.raw * 0.85)}</small></span></button>`).join('');
   bindRows($('picks'));
 }
 
