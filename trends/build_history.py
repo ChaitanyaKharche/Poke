@@ -1,4 +1,4 @@
-"""Build a weekly TCGplayer price history for Pokemon cards from TCGCSV's free daily archives.
+"""Build a weekly TCGplayer price history for Pokemon and One Piece cards from TCGCSV's free daily archives.
 
 TCGCSV (https://tcgcsv.com) republishes TCGplayer's price data once a day and keeps an archive
 of every day since 2024-02-08. No API key and no credits.
@@ -25,7 +25,7 @@ import py7zr
 
 BASE = 'https://tcgcsv.com'
 UA = {'User-Agent': 'poke-price-check/1.0 (personal collection tracker)'}
-CATEGORIES = {'3': 'EN', '85': 'JP'}
+CATEGORIES = {'3': 'EN', '85': 'JP', '68': 'OP'}  # Pokemon, Pokemon Japan, One Piece Card Game
 FIRST_DAY = date(2024, 2, 8)
 
 

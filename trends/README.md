@@ -10,7 +10,7 @@ python3 trends/report.py trends/data/history.json trends/watchlist.json
 
 `watchlist.json` is a list of TCGplayer product IDs (the number in a card's TCGplayer URL). The report shows each card's price, its change over 1 week, 1 month, 3 months and 1 year, how far it is below its 1-year high, and a status (FALLING, BOTTOMING, RECOVERING, HOT, STEADY; rules are in `report.py`).
 
-Covers English and Japanese cards and sealed products at $10+ (`--min-price` to change). `trends/data/` is gitignored.
+Covers Pokemon (English and Japanese) and One Piece Card Game (English) cards and sealed products at $10+ (`--min-price` to change). Other TCGplayer games can be added by category ID in `build_history.py`. `trends/data/` is gitignored.
 
 ## How much the status tells you
 
