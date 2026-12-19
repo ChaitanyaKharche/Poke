@@ -1,45 +1,75 @@
 {
- "note": "Raw Near Mint, older sets, picked Dec 12 from price trends. Tap a card, type the asking price, and stay under the max. No 2026 sets.",
+ "note": "Raw Near Mint, older sets, picked Dec 19 from price trends: well below their highs and no longer falling. Tap a card, type the asking price, and stay under the max. No 2026 sets.",
  "cards": [
   {
+   "id": "517048",
+   "short": "Zapdos ex 202/165",
+   "setName": "151",
+   "group": "Turning up",
+   "why": "Turning up: +10% this month, 50% below its high"
+  },
+  {
+   "id": "502556",
+   "short": "Charmander 168/165",
+   "setName": "151",
+   "group": "Turning up",
+   "why": "Turning up: +6% this month, 47% below its high"
+  },
+  {
+   "id": "250327",
+   "short": "Shining Magikarp 66/64",
+   "setName": "Celebrations Classic",
+   "group": "Turning up",
+   "why": "Turning up: +10% this month, 35% below its high"
+  },
+  {
+   "id": "509945",
+   "short": "Ninetales 199/197",
+   "setName": "Obsidian Flames",
+   "group": "Turning up",
+   "why": "Turning up: +8% this month, 35% below its high"
+  },
+  {
    "id": "509980",
-   "why": "Turning up: +8% this month, still 34% below its high"
+   "short": "Charizard ex 223/197",
+   "setName": "Obsidian Flames",
+   "group": "Turning up",
+   "why": "Turning up: +13% this month, 33% below its high"
   },
   {
-   "id": "284258",
-   "why": "Turning up: +12% this month, 37% below its high"
+   "id": "250341",
+   "short": "M Rayquaza EX 76/108",
+   "setName": "Celebrations Classic",
+   "group": "At a low, flat",
+   "why": "At a low: 56% below its high, flat for a month"
   },
   {
-   "id": "542914",
-   "why": "Turning up: +9% this month, 25% below its high"
+   "id": "517046",
+   "short": "Blastoise ex 200/165",
+   "setName": "151",
+   "group": "At a low, flat",
+   "why": "At a low: 52% below its high, flat for a month"
   },
   {
-   "id": "452048",
-   "why": "Turning up: +9% this month, 34% below its high"
+   "id": "250332",
+   "short": "Umbreon Star 17/17",
+   "setName": "Celebrations Classic",
+   "group": "At a low, flat",
+   "why": "At a low: 46% below its high, flat for a month"
   },
   {
    "id": "562018",
-   "why": "Flat at the bottom: 43% below its high"
+   "short": "Greninja ex 132 promo",
+   "setName": "SV promo",
+   "group": "At a low, flat",
+   "why": "At a low: 43% below its high, flat for a month"
   },
   {
-   "id": "253138",
-   "why": "Flat at the bottom: 29% below its high, up 24% on the year"
-  },
-  {
-   "id": "655094",
-   "why": "Flat at the bottom: 45% below its high, sells constantly"
-  },
-  {
-   "id": "124116",
-   "why": "Steady climber: 2016 set, up 20% on the year"
-  },
-  {
-   "id": "246757",
-   "why": "Steady climber: Evolving Skies, up 89% on the year"
-  },
-  {
-   "id": "200351",
-   "why": "Steady climber: 2019 set, up 46% on the year"
+   "id": "535193",
+   "short": "Snorlax 202/091",
+   "setName": "Paldean Fates",
+   "group": "At a low, flat",
+   "why": "At a low: 37% below its high, up 88% on the year"
   }
  ]
 }
